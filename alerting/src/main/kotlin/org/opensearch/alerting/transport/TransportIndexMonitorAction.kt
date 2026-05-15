@@ -103,7 +103,7 @@ import org.opensearch.remote.metadata.client.PutDataObjectRequest
 import org.opensearch.remote.metadata.client.SdkClient
 import org.opensearch.rest.RestRequest
 import org.opensearch.search.builder.SearchSourceBuilder
-import org.opensearch.sql.plugin.transport.TransportPPLQueryResponse
+import org.opensearch.sql.commons.transport.ppl.PPLQueryResponse
 import org.opensearch.tasks.Task
 import org.opensearch.transport.TransportService
 import org.opensearch.transport.client.Client
@@ -466,8 +466,8 @@ class TransportIndexMonitorAction @Inject constructor(
             limitedQueryToExecute,
             true,
             client as NodeClient,
-            object : ActionListener<TransportPPLQueryResponse> {
-                override fun onResponse(response: TransportPPLQueryResponse) {
+            object : ActionListener<PPLQueryResponse> {
+                override fun onResponse(response: PPLQueryResponse) {
                     // Base query is valid. Now validate custom conditions.
                     val customTriggers = pplMonitor.triggers
                         .filterIsInstance<PPLTrigger>()
@@ -528,8 +528,8 @@ class TransportIndexMonitorAction @Inject constructor(
             limitedQueryWithCustomCondition,
             true,
             client as NodeClient,
-            object : ActionListener<TransportPPLQueryResponse> {
-                override fun onResponse(response: TransportPPLQueryResponse) {
+            object : ActionListener<PPLQueryResponse> {
+                override fun onResponse(response: PPLQueryResponse) {
                     validatePPLCustomConditions(baseQuery, customTriggers, recursionIndex + 1, actionListener, onSuccess)
                 }
 

@@ -14,9 +14,9 @@ import org.opensearch.alerting.opensearchapi.suspendUntil
 import org.opensearch.commons.utils.recreateObject
 import org.opensearch.core.action.ActionListener
 import org.opensearch.core.action.ActionResponse
-import org.opensearch.sql.plugin.transport.PPLQueryAction
-import org.opensearch.sql.plugin.transport.TransportPPLQueryRequest
-import org.opensearch.sql.plugin.transport.TransportPPLQueryResponse
+import org.opensearch.sql.commons.transport.ppl.PPLQueryAction
+import org.opensearch.sql.commons.transport.ppl.PPLQueryRequest
+import org.opensearch.sql.commons.transport.ppl.PPLQueryResponse
 import org.opensearch.transport.client.node.NodeClient
 
 object PPLUtils {
@@ -107,21 +107,21 @@ object PPLUtils {
         }
 
         // prepare request to SQL/PPL Plugin
-        val transportPplQueryRequest = TransportPPLQueryRequest(
+        val pplQueryRequest = PPLQueryRequest(
             query,
-            JSONObject(mapOf("query" to query)),
+            JSONObject(mapOf("query" to query)).toString(),
             path
         )
 
-        val transportPplQueryResponse = PPLPluginInterface.suspendUntil {
+        val pplQueryResponse = PPLPluginInterface.suspendUntil {
             this.executeQuery(
                 client,
-                transportPplQueryRequest,
+                pplQueryRequest,
                 it
             )
         }
 
-        return mapper.readTree(transportPplQueryResponse.result)
+        return mapper.readTree(pplQueryResponse.result)
     }
 
     /**
@@ -143,7 +143,7 @@ object PPLUtils {
         query: String,
         explain: Boolean,
         client: NodeClient,
-        listener: ActionListener<TransportPPLQueryResponse>
+        listener: ActionListener<PPLQueryResponse>
     ) {
         val path = if (explain) {
             "/_plugins/_ppl/_explain"
@@ -152,22 +152,22 @@ object PPLUtils {
         }
 
         // prepare request to SQL/PPL Plugin
-        val request = TransportPPLQueryRequest(
+        val request = PPLQueryRequest(
             query,
-            JSONObject(mapOf("query" to query)),
+            JSONObject(mapOf("query" to query)).toString(),
             path
         )
 
         val wrappedListener = object : ActionListener<ActionResponse> {
             override fun onResponse(response: ActionResponse) {
-                val recreated = recreateObject(response) { TransportPPLQueryResponse(it) }
+                val recreated = recreateObject(response) { PPLQueryResponse(it) }
                 listener.onResponse(recreated)
             }
 
             override fun onFailure(exception: Exception) {
                 listener.onFailure(exception)
             }
-        } as ActionListener<TransportPPLQueryResponse>
+        } as ActionListener<PPLQueryResponse>
 
         client.execute(PPLQueryAction.INSTANCE, request, wrappedListener)
     }
